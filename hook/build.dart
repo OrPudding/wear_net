@@ -12,7 +12,9 @@ Future<void> main(List<String> args) => build(args, (input, output) async {
     code.targetOS.name,
     code.targetArchitecture.name,
   );
-  final override = input.userDefines.path('native_library');
+  final override =
+      input.userDefines.path('native_library_$target') ??
+      input.userDefines.path('native_library');
   final File library;
   if (override != null) {
     library = File.fromUri(override);

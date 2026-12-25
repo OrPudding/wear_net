@@ -85,13 +85,13 @@ fn capture(writer: &mut Option<Arc<Mutex<PcapWriter<File>>>>, outbound: bool, pa
         hex("000000000000a5a5a5a5a5a50800")
     };
     ethernet.extend_from_slice(packet);
-    let _ = writer.lock().write_packet(&PcapPacket {
-        timestamp: SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default(),
-        orig_len: ethernet.len() as u32,
-        data: ethernet.into(),
-    });
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
+    let orig_len = ethernet.len() as u32;
+    if let Ok(packet) = PcapPacket::new(timestamp, orig_len, ethernet) {
+        let _ = writer.lock().write_packet(&packet);
+    }
 }
 
 fn hex(value: &str) -> Vec<u8> {
